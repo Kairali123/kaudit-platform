@@ -138,6 +138,7 @@ jobs:
       KAUDIT_ELEVENLABS_ENABLE_LOGGING: "false"
       KAUDIT_ALLOWED_RECORDING_HOSTS: ${{ secrets.KAUDIT_ALLOWED_RECORDING_HOSTS }}
       KAUDIT_UNPOD_PROXY_BASE: ${{ secrets.KAUDIT_UNPOD_PROXY_BASE }}
+      KAUDIT_UNPOD_PROXY_TOKEN: ${{ secrets.KAUDIT_UNPOD_PROXY_TOKEN }}
       KAUDIT_TARGETED_REAUDIT_SCOPE_B64: ${{ secrets.KAUDIT_TARGETED_REAUDIT_SCOPE_B64 }}
       KAUDIT_CALL_AUDIT_AUTO_START: "2026-07-01 00:00:00.000000"
       KAUDIT_WORKER_DEADLINE_SECONDS: "19200"
@@ -168,7 +169,7 @@ jobs:
               unset DB_TLS_MODE DB_SSL_CA_PEM
               unset KAUDIT_DATABASE_SESSION_SECRET
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               node scripts/diagnose-openai-transcription.mjs
             elif [[ "$AUDIT_MODE" == "diagnose-requested" ]]; then
@@ -184,7 +185,7 @@ jobs:
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_DATABASE_SESSION_SECRET
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_DIAGNOSTIC_MONTH="$DIAGNOSTIC_MONTH_INPUT" \
               node scripts/report-billing-read-performance.mjs
@@ -196,7 +197,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_RETRY_REPAIR_CONFIRM=RESET_JUNE_SIGNED_URL_RETRIES \
               node scripts/repair-june-signed-url-retries.mjs
@@ -206,7 +207,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_NESTED_URL_REQUEUE_CONFIRM=REQUEUE_JUNE_NESTED_URL_RETRIES \
               node scripts/requeue-june-nested-url-retries.mjs
@@ -216,7 +217,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_JUNE_PENDING_RESET_CONFIRM=RESET_JUNE_278_PENDING_REVIEWS \
               node scripts/reset-june-pending-review-cohort.mjs
@@ -227,7 +228,7 @@ jobs:
               # money run is never the first time either is checked.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_CYCLE_CLOSE_MODE=DRY-RUN \
               KAUDIT_CYCLE_CLOSE_MONTH="${DIAGNOSTIC_MONTH_INPUT:-2026-06}" \
@@ -240,14 +241,14 @@ jobs:
               # conditions it does and does not satisfy. Changes nothing.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               node scripts/publish-kserve-rate-card.mjs
             elif [[ "$AUDIT_MODE" == "diagnose-june-no-recording" ]]; then
               # Read-only preview of the no-recording cohort at zero.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_CYCLE_CLOSE_MODE=DRY-RUN \
               KAUDIT_CYCLE_CLOSE_MONTH="${DIAGNOSTIC_MONTH_INPUT:-2026-06}" \
@@ -264,7 +265,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_CYCLE_CLOSE_MODE=EXECUTE \
               KAUDIT_CYCLE_CLOSE_MONTH="${DIAGNOSTIC_MONTH_INPUT:-2026-06}" \
@@ -277,7 +278,7 @@ jobs:
               # audited duration. No model, no recording re-read.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_CYCLE_CLOSE_MODE=DRY-RUN \
               KAUDIT_CYCLE_CLOSE_MONTH="${DIAGNOSTIC_MONTH_INPUT:-2026-06}" \
@@ -295,7 +296,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_CYCLE_CLOSE_MODE=EXECUTE \
               KAUDIT_CYCLE_CLOSE_MONTH="${DIAGNOSTIC_MONTH_INPUT:-2026-06}" \
@@ -319,7 +320,7 @@ jobs:
               # already-settled call is simply not a candidate.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               status=0
               for back in 1 2; do
@@ -356,7 +357,7 @@ jobs:
               # unaudited and a calendar cannot tell those apart.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               status=0
               for back in 1 2; do
@@ -380,7 +381,7 @@ jobs:
               # are otherwise only learned one failed write at a time.
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               node scripts/report-billing-write-schema.mjs
             elif [[ "$AUDIT_MODE" == "publish-rate-card" ]]; then
@@ -400,7 +401,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_RATE_CARD_PUBLISH_CONFIRM=PUBLISH_KSERVE_RATE_CARD \
               KAUDIT_RATE_CARD_ID="$RATE_CARD_ID_INPUT" \
@@ -412,7 +413,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               # Exhausted recording-backed calls ONLY. The no-recording
               # population is already resolved at zero by its own basis and
@@ -433,7 +434,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_MIGRATION_CONFIRM=APPLY_0013 \
               node scripts/apply-kserve-settlement-migration.mjs
@@ -447,7 +448,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_MIGRATION_CONFIRM=APPLY_0018 \
               KAUDIT_MIGRATION_CONFIRM_EXPECTED=APPLY_0018 \
@@ -464,7 +465,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_MIGRATION_CONFIRM=APPLY_0019 \
               KAUDIT_MIGRATION_CONFIRM_EXPECTED=APPLY_0019 \
@@ -480,7 +481,7 @@ jobs:
               fi
               unset OPENAI_API_KEY ELEVENLABS_API_KEY
               unset KAUDIT_ALLOWED_RECORDING_HOSTS
-              unset KAUDIT_UNPOD_PROXY_BASE
+              unset KAUDIT_UNPOD_PROXY_BASE KAUDIT_UNPOD_PROXY_TOKEN
               unset KAUDIT_TARGETED_REAUDIT_SCOPE_B64
               KAUDIT_MIGRATION_CONFIRM=APPLY_0020 \
               KAUDIT_MIGRATION_CONFIRM_EXPECTED=APPLY_0020 \
