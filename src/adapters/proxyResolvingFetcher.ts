@@ -69,7 +69,7 @@ function extractSignedUrl(
 //   • a 200 whose content-type is not audio/* is rejected as a wrong/error body.
 export function createProxyResolvingFetcher(
   proxyBase: string,
-  opts: { maxBytes?: number; fetchImpl?: typeof fetch } = {},
+  opts: { maxBytes?: number; fetchImpl?: typeof fetch; authToken?: string } = {},
 ): UrlFetcher {
   const base = proxyBase.trim()
   if (!base.startsWith('https://')) {
@@ -77,6 +77,12 @@ export function createProxyResolvingFetcher(
   }
   const maxBytes = opts.maxBytes ?? DEFAULT_MAX_BYTES
   const doFetch = opts.fetchImpl ?? fetch
+  // unpod v2 (`/api/v2/platform/media/pre-signed-url/`) requires `Authorization: Token …`.
+  // Sent to the proxy only: S3 rejects a presigned URL that also carries Authorization.
+  const authToken = (opts.authToken ?? process.env.KAUDIT_UNPOD_PROXY_TOKEN ?? '').trim()
+  const proxyHeaders: Record<string, string> = authToken
+    ? { Authorization: `Token ${authToken}` }
+    : {}
 
   return {
     async fetch(s3ObjectUrl: string): Promise<FetchResult> {
@@ -88,6 +94,7 @@ export function createProxyResolvingFetcher(
       const proxyUrl = `${base}${base.includes('?') ? '&' : '?'}url=${s3ObjectUrl}`
       try {
         const res = await doFetch(proxyUrl, {
+          headers: proxyHeaders,
           redirect: 'error',
           signal: AbortSignal.timeout(120_000),
         })

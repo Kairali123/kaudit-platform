@@ -264,3 +264,26 @@ test('end-to-end via the verification core: baseline hash, then tamper detected'
   assert.equal(r2.outcome, 'evidence_altered')
   assert.equal(repo.issues[0]?.code, 'evidence_altered')
 })
+
+test('sends the unpod token to the proxy only, never to the signed S3 URL', async () => {
+  const signedUrl = `${S3URL}?X-Amz-Signature=synthetic`
+  const auth: (string | null)[] = []
+  const fetchImpl = (async (_input: unknown, init?: RequestInit) => {
+    auth.push(new Headers(init?.headers).get('authorization'))
+    return auth.length === 1
+      ? new Response(JSON.stringify({ status_code: 200, data: { url: signedUrl } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      : new Response(Buffer.from('OggS'), { status: 200, headers: { 'content-type': 'audio/ogg' } })
+  }) as typeof fetch
+  const fetcher = createProxyResolvingFetcher(
+    'https://unpod.ai/api/v2/platform/media/pre-signed-url/',
+    { fetchImpl, authToken: 'synthetic-token' },
+  )
+
+  const result = await fetcher.fetch(S3URL)
+
+  assert.equal(result.ok, true)
+  assert.deepEqual(auth, ['Token synthetic-token', null])
+})
