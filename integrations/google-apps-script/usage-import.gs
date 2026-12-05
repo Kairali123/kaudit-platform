@@ -326,14 +326,17 @@ function validateKauditUsageCanonicalRow_(canonicalRow) {
 function canonicalKauditUsageRow_(rawRow, displayRow, timeZone) {
   const withoutRinging = canonicalKauditNumber_(rawRow[6], displayRow[6], 12);
   const billedMinutes = canonicalKauditNumber_(rawRow[7], displayRow[7], 12);
+  const withRinging = canonicalKauditNumber_(rawRow[5], displayRow[5], 12);
   return [
     String(displayRow[0] || '').trim(),
     String(displayRow[1] || '').trim(),
     canonicalKauditDateTime_(rawRow[2], displayRow[2], timeZone),
     canonicalKauditDateTime_(rawRow[3], displayRow[3], timeZone),
     canonicalKauditDateTime_(rawRow[4], displayRow[4], timeZone),
-    canonicalKauditNumber_(rawRow[5], displayRow[5], 12) ||
-      kauditRingingFallback_(withoutRinging, billedMinutes),
+    // KServe sends "0.00" as well as blank for connected, billed calls.
+    Number(withRinging) === 0 // blank or 0; non-numeric text stays for validation
+      ? kauditRingingFallback_(withoutRinging, billedMinutes)
+      : withRinging,
     withoutRinging,
     billedMinutes,
     canonicalKauditNumber_(rawRow[8], displayRow[8], 8),
@@ -343,7 +346,7 @@ function canonicalKauditUsageRow_(rawRow, displayRow, timeZone) {
 }
 
 /**
- * A blank "With Ringing" is never sent as 0: the audit caps each bill at
+ * A blank or zero "With Ringing" is never sent as 0: the audit caps each bill at
  * that duration, so 0 would zero a billed call. It can be no shorter than
  * the connected time or the minutes KServe billed, so the larger stands in.
  */
@@ -362,7 +365,8 @@ function canonicalKauditDateTime_(rawValue, displayValue, timeZone) {
 }
 
 function isRealKauditDateTime_(value) {
-  let match = value.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/);
+  // KServe exports ISO text ("2026-09-30T15:40:09"); the server accepts [ T] too.
+  let match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
   if (match) {
     return isRealKauditDateParts_(
       Number(match[1]), Number(match[2]), Number(match[3]),
