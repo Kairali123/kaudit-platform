@@ -527,3 +527,18 @@ test('blank With Ringing never becomes 0 and a URL space is sent encoded', async
     ['T-2', '', '', '', '', '', '0', '0', '', ''], ['T-2', '', '', '', '', '', '0', '0', '', ''], 'Asia/Kolkata')
   assert.equal(unanswered[5], '0')
 })
+
+test('ISO "T" datetimes are valid and a 0.00 With Ringing uses the fallback', async () => {
+  const context = vm.createContext({ console })
+  new vm.Script(await loadGasSource()).runInContext(context)
+  const gas = context as unknown as {
+    canonicalKauditUsageRow_: (raw: unknown[], display: string[], tz: string) => string[]
+    validateKauditUsageCanonicalRow_: (row: string[]) => unknown
+  }
+  const t = '2026-09-30T15:40:09'
+  const display = ['T-3', '', t, t, '2026-09-30T15:40:11', '0.00', '6.157068', '0.50', '4.75', '']
+  const raw = [...display.slice(0, 5), 0, 6.157068, 0.5, 4.75, '']
+  const row = gas.canonicalKauditUsageRow_(raw, display, 'Asia/Kolkata')
+  assert.equal(row[5], '30', 'the billed half-minute stands in for a zero ringing time')
+  assert.equal(gas.validateKauditUsageCanonicalRow_(row), null)
+})
