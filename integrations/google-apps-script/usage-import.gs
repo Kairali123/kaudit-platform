@@ -361,7 +361,10 @@ function canonicalKauditDateTime_(rawValue, displayValue, timeZone) {
       !isNaN(rawValue.getTime())) {
     return Utilities.formatDate(rawValue, timeZone, 'yyyy-MM-dd HH:mm:ss');
   }
-  return String(displayValue || '').trim();
+  // Unanswered calls arrive as "2026-09-30T12:15:07.357280"; the server
+  // takes whole seconds only.
+  return String(displayValue || '').trim()
+    .replace(/^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})\.\d+$/, '$1');
 }
 
 function isRealKauditDateTime_(value) {

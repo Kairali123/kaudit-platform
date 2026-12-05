@@ -541,4 +541,9 @@ test('ISO "T" datetimes are valid and a 0.00 With Ringing uses the fallback', as
   const row = gas.canonicalKauditUsageRow_(raw, display, 'Asia/Kolkata')
   assert.equal(row[5], '30', 'the billed half-minute stands in for a zero ringing time')
   assert.equal(gas.validateKauditUsageCanonicalRow_(row), null)
+  const micro = '2026-09-30T12:15:07.357280'
+  const unanswered = ['T-4', '', micro, micro, '', '0.00', '0.00', '0.00', '0.00', '']
+  const row2 = gas.canonicalKauditUsageRow_(unanswered, unanswered, 'Asia/Kolkata')
+  assert.equal(row2[2], '2026-09-30T12:15:07', 'fractional seconds are dropped')
+  assert.equal(gas.validateKauditUsageCanonicalRow_(row2), null)
 })
