@@ -287,3 +287,58 @@ test('sends the unpod token to the proxy only, never to the signed S3 URL', asyn
   assert.equal(result.ok, true)
   assert.deepEqual(auth, ['Token synthetic-token', null])
 })
+
+test('accepts a signed URL on the global S3 endpoint for the same bucket and object', async () => {
+  const signed =
+    'https://cdr-storage-recs.s3.amazonaws.com/media/private/high-call-recordings/call_x.ogg?X-Amz-Signature=synthetic'
+  const urls: string[] = []
+  const fetchImpl = (async (input: unknown) => {
+    urls.push(String(input))
+    return urls.length === 1
+      ? new Response(JSON.stringify({ data: { url: signed } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      : new Response(Buffer.from('OggS'), { status: 200, headers: { 'content-type': 'audio/ogg' } })
+  }) as typeof fetch
+  const result = await createProxyResolvingFetcher(PROXY, { fetchImpl }).fetch(S3URL)
+  assert.equal(result.ok, true)
+  assert.equal(urls[1], signed)
+})
+
+test('still rejects a signed URL for another bucket or object', async () => {
+  for (const other of [
+    'https://evil-bucket.s3.amazonaws.com/media/private/high-call-recordings/call_x.ogg?X-Amz-Signature=s',
+    'https://cdr-storage-recs.s3.amazonaws.com/media/private/high-call-recordings/call_y.ogg?X-Amz-Signature=s',
+    'https://cdr-storage-recs.s3.amazonaws.com.evil.test/media/private/high-call-recordings/call_x.ogg?s=1',
+  ]) {
+    const fetchImpl = fakeFetch(
+      new Response(JSON.stringify({ data: { url: other } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    )
+    const result = await createProxyResolvingFetcher(PROXY, { fetchImpl }).fetch(S3URL)
+    assert.equal(result.ok, false, other)
+    if (!result.ok) assert.equal(result.error, 'proxy_signed_url_rejected')
+  }
+})
+
+test('matches an object whose name has an encoded space', async () => {
+  const source =
+    'https://cdr-storage-recs.s3.ap-south-1.amazonaws.com/media/private/high-call-recordings/Kairali%20Bridge_0000_SYNTHETIC.ogg'
+  const signed =
+    'https://cdr-storage-recs.s3.amazonaws.com/media/private/high-call-recordings/Kairali%20Bridge_0000_SYNTHETIC.ogg?X-Amz-Signature=s'
+  let calls = 0
+  const fetchImpl = (async () => {
+    calls += 1
+    return calls === 1
+      ? new Response(JSON.stringify({ data: { url: signed } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      : new Response(Buffer.from('OggS'), { status: 200, headers: { 'content-type': 'audio/ogg' } })
+  }) as typeof fetch
+  const result = await createProxyResolvingFetcher(PROXY, { fetchImpl }).fetch(source)
+  assert.equal(result.ok, true)
+})

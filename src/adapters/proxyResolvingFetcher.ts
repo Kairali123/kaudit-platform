@@ -3,6 +3,26 @@ import type { FetchResult, UrlFetcher } from '../storage/ports.ts'
 const DEFAULT_MAX_BYTES = 32 * 1024 * 1024
 const MAX_PROXY_JSON_BYTES = 64 * 1024
 
+// unpod v2 signs on the global endpoint (`bucket.s3.amazonaws.com`) for an
+// object stored as `bucket.s3.ap-south-1.amazonaws.com`: same bucket, same object.
+const S3_HOST = /^([a-z0-9.-]+)\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/
+
+function sameHost(a: string, b: string): boolean {
+  const x = a.toLowerCase()
+  const y = b.toLowerCase()
+  if (x === y) return true
+  const bucketX = S3_HOST.exec(x)?.[1]
+  return bucketX != null && bucketX === S3_HOST.exec(y)?.[1]
+}
+
+function decodedPath(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname)
+  } catch {
+    return pathname
+  }
+}
+
 function isSameSourceObject(sourceUrl: string, resolvedUrl: string): boolean {
   try {
     const source = new URL(sourceUrl)
@@ -11,9 +31,9 @@ function isSameSourceObject(sourceUrl: string, resolvedUrl: string): boolean {
       resolved.protocol === 'https:' &&
       resolved.username === '' &&
       resolved.password === '' &&
-      resolved.hostname.toLowerCase() === source.hostname.toLowerCase() &&
+      sameHost(resolved.hostname, source.hostname) &&
       resolved.port === source.port &&
-      resolved.pathname === source.pathname
+      decodedPath(resolved.pathname) === decodedPath(source.pathname)
     )
   } catch {
     return false
